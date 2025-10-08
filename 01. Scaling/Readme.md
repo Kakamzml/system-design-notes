@@ -26,6 +26,25 @@ Initially, all components (web app, database, cache) run on a single server.
 ## Section 2: Database Separation
 As the user base grows, the database is moved to a dedicated server to allow independent scaling of web and database tiers.
 
+When your app starts out (say a small web app), you usually run the web server + the database on the same machine because:
+
+It’s cheap.
+
+Easy to set up.
+
+Works fine with a small user base.
+
+But as the user base grows, problems appear:
+
+1. Resource Contention
+   
+2. Different Scaling Needs (Vertical vs Horizontal)
+   
+3. Performance
+   Databases are I/O heavy (disk + memory access).Web servers are CPU/network heavy.
+
+4. Reliability & Maintenance: Separate servers → isolate failures and upgrade them independently.
+
 <div style="margin-left:3rem">
    <img src="./images/database.png" width="400" />
 </div>
@@ -33,11 +52,26 @@ As the user base grows, the database is moved to a dedicated server to allow ind
 ### Database Choices
 
 1. **Relational Databases (SQL):** Structured data stored in tables. Examples: MySQL, PostgreSQL.
+
+ Limitation
+
+ Horizontal scaling is hard for SQL because:
+
+Maintaining ACID consistency across servers is tough.
+
+Complex joins across servers hurt performance.
+
+Sharding adds operational complexity.
+
+
 2. **Non-Relational Databases (NoSQL):** Suitable for unstructured data or low-latency requirements. Categories include:
-   - Key-Value Stores
-   - Graph Databases
-   - Column Stores
-   - Document Stores
+  
+|Type	|What it is	|Example	|Use Case|
+|---|---|---|---|
+|Key-Value Stores	|Data stored as key → value pairs	|Redis, DynamoDB	|Caching, session storage, super-fast lookup|
+|Document Stores	|Store JSON-like documents	|MongoDB, CouchDB	|Storing user profiles, logs, product catalogs|
+|Column Stores	|Data stored in columns instead of rows	|Cassandra, HBase	|Analytics on huge datasets (petabytes)|
+|Graph Databases	|Store data as nodes and relationships	|Neo4j, JanusGraph	|Social networks, recommendation engines|
 
 - Non-relational databases might be the right choice if:
    - application requires super-low latency.
@@ -98,6 +132,17 @@ redirected to other healthy slave databases and a new server will replace the ol
 master.
 - In production system the chosen slave database might not be up to date, hence data needs to be updated by running data
 recovery scripts (methods like multi-masters and circular replication could help).
+
+
+## FIXES
+
+Slave failure: Auto-failover + rebuild from backups.
+
+Master failure: Promote slave, use semi-synchronous replication to avoid data loss.
+
+Replication lag: Read-your-writes consistency, lag monitoring, or synchronous replication.
+
+Scaling beyond: Multi-master replication or distributed DBs like Spanner/CockroachDB.
 
 ---
 
